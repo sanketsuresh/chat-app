@@ -22,8 +22,12 @@ class SocketService {
       auth: {
         token: token
       },
-      transports: ['websocket']
+      transports: ['websocket', 'polling'],
+      upgrade: true,
+      rememberUpgrade: true
     });
+
+    console.log('Attempting to connect to:', SOCKET_URL);
 
     this.socket.on('connect', () => {
       console.log('Socket connected');

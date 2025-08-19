@@ -28,6 +28,20 @@ app.use('/auth', authRoutes);
 app.use('/users', userRoutes);
 app.use('/conversations', conversationRoutes);
 
+// Root endpoint
+app.get('/', (req, res) => {
+  res.json({ 
+    message: 'Chat App API Server', 
+    version: '1.0.0',
+    endpoints: {
+      auth: '/auth/register, /auth/login',
+      users: '/users',
+      conversations: '/conversations',
+      health: '/health'
+    }
+  });
+});
+
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date().toISOString() });

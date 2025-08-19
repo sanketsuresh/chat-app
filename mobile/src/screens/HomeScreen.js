@@ -64,10 +64,10 @@ const HomeScreen = ({ navigation }) => {
       const response = await apiService.getUsers();
       setUsers(response.users);
       
-      // Set initial online status
+      // Set initial online status  
       const onlineUserIds = response.users
         .filter(u => u.isOnline)
-        .map(u => u.id);
+        .map(u => u._id || u.id);
       setOnlineUsers(new Set(onlineUserIds));
     } catch (error) {
       Alert.alert('Error', 'Failed to load users');
@@ -83,11 +83,18 @@ const HomeScreen = ({ navigation }) => {
 
   const handleUserPress = async (selectedUser) => {
     try {
+      console.log('Selected user:', selectedUser);
+      // Use _id or id consistently
+      const userId = selectedUser._id || selectedUser.id;
+      
       // Create or get conversation
-      const response = await apiService.createConversation(selectedUser.id);
+      const response = await apiService.createConversation(userId);
       
       navigation.navigate('Chat', {
-        user: selectedUser,
+        user: {
+          ...selectedUser,
+          id: userId
+        },
         conversationId: response.conversation._id,
       });
     } catch (error) {
@@ -96,15 +103,27 @@ const HomeScreen = ({ navigation }) => {
     }
   };
 
-  const handleLogout = () => {
-    Alert.alert(
-      'Logout',
-      'Are you sure you want to logout?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Logout', onPress: logout },
-      ]
-    );
+  const handleLogout = async () => {
+    console.log('🔴 Logout button clicked');
+    
+    // Use native confirm for web compatibility
+    const confirmed = window?.confirm ? 
+      window.confirm('Are you sure you want to logout?') :
+      true; // Fallback to direct logout for mobile
+    
+    if (confirmed) {
+      console.log('🔴 Logout confirmed, calling logout function');
+      try {
+        await logout();
+        console.log('🔴 Logout completed successfully');
+      } catch (error) {
+        console.error('🔴 Logout error:', error);
+        // Try Alert as fallback
+        Alert.alert('Logout Error', error.message || 'Failed to logout');
+      }
+    } else {
+      console.log('🔴 Logout cancelled');
+    }
   };
 
   const formatLastSeen = (lastSeen) => {
@@ -129,7 +148,7 @@ const HomeScreen = ({ navigation }) => {
             {item.username.charAt(0).toUpperCase()}
           </Text>
         </View>
-        {onlineUsers.has(item.id) && <View style={styles.onlineIndicator} />}
+        {onlineUsers.has(item._id || item.id) && <View style={styles.onlineIndicator} />}
       </View>
       
       <View style={styles.userInfo}>
@@ -145,7 +164,7 @@ const HomeScreen = ({ navigation }) => {
       
       <View style={styles.rightSection}>
         <Text style={styles.statusText}>
-          {onlineUsers.has(item.id) ? 'Online' : formatLastSeen(item.lastSeen)}
+          {onlineUsers.has(item._id || item.id) ? 'Online' : formatLastSeen(item.lastSeen)}
         </Text>
       </View>
     </TouchableOpacity>
@@ -155,14 +174,26 @@ const HomeScreen = ({ navigation }) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Chats</Text>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
+        <View style={styles.headerButtons}>
+          <TouchableOpacity 
+            onPress={() => navigation.navigate('LogoutTest')}
+            style={[styles.logoutButton, { marginRight: 10 }]}
+          >
+            <Text style={styles.logoutText}>Test</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            onPress={handleLogout} 
+            style={styles.logoutButton}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.logoutText}>Logout</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <FlatList
         data={users}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item._id || item.id}
         renderItem={renderUserItem}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -197,8 +228,17 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: 'white',
   },
+  headerButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   logoutButton: {
     padding: 8,
+    borderWidth: 1,
+    borderColor: 'white',
+    borderRadius: 5,
+    minWidth: 60,
+    alignItems: 'center',
   },
   logoutText: {
     color: 'white',

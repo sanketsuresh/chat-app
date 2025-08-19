@@ -100,11 +100,18 @@ const ChatScreen = ({ route, navigation }) => {
     if (!inputText.trim()) return;
 
     try {
+      console.log('Sending message:', {
+        receiverId: otherUser.id,
+        content: inputText.trim(),
+        conversationId,
+        socketConnected: socketService.getConnectionStatus()
+      });
+      
       socketService.sendMessage(otherUser.id, inputText.trim(), conversationId);
       setInputText('');
       stopTyping();
     } catch (error) {
-      Alert.alert('Error', 'Failed to send message');
+      Alert.alert('Error', 'Failed to send message: ' + error.message);
       console.error('Send message error:', error);
     }
   };

@@ -6,6 +6,7 @@ import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ChatScreen from '../screens/ChatScreen';
+import LogoutTestScreen from '../screens/LogoutTestScreen';
 
 const Stack = createStackNavigator();
 
@@ -45,6 +46,11 @@ const MainNavigator = () => (
       options={({ route }) => ({
         title: route.params?.user?.username || 'Chat',
       })}
+    />
+    <Stack.Screen 
+      name="LogoutTest" 
+      component={LogoutTestScreen}
+      options={{ title: 'Logout Test' }}
     />
   </Stack.Navigator>
 );

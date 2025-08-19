@@ -96,11 +96,15 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
+      console.log('🔴 AuthContext: Starting logout process');
       await authService.logout();
+      console.log('🔴 AuthContext: authService.logout() completed');
       socketService.disconnect();
+      console.log('🔴 AuthContext: socketService.disconnect() completed');
       dispatch({ type: 'LOGOUT' });
+      console.log('🔴 AuthContext: LOGOUT dispatch completed');
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('🔴 AuthContext: Logout error:', error);
     }
   };
 

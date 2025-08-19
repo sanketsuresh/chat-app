@@ -1,8 +1,10 @@
 import Constants from 'expo-constants';
 
 // API Configuration
+// Use your computer's IP address for mobile development
+// Replace 192.168.1.16 with your actual local IP address if different
 export const API_BASE_URL = __DEV__ 
-  ? 'http://localhost:3000'  // Development
+  ? 'http://192.168.1.16:3000'  // Development - use computer's IP address
   : 'https://your-production-api.com';  // Production
 
 export const SOCKET_URL = API_BASE_URL;

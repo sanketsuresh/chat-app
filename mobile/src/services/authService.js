@@ -55,16 +55,21 @@ class AuthService {
 
   async logout() {
     try {
+      console.log('🔴 authService: Starting logout, token exists:', !!this.token);
       if (this.token) {
-        await fetch(`${API_BASE_URL}${API_ENDPOINTS.AUTH.LOGOUT}`, {
+        console.log('🔴 authService: Calling logout API');
+        const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.AUTH.LOGOUT}`, {
           method: 'POST',
           headers: getAuthHeaders(this.token),
         });
+        console.log('🔴 authService: Logout API response status:', response.status);
       }
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('🔴 authService: Logout error:', error);
     } finally {
+      console.log('🔴 authService: Clearing auth data');
       await this.clearAuthData();
+      console.log('🔴 authService: Auth data cleared');
     }
   }
 
